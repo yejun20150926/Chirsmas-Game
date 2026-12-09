@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용어 퀴즈</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #1f2328;
+    --muted: #6b7280;
+    --line: #e3e0d8;
+    --accent: #2f6fde;
+    --accent-ink: #ffffff;
+    --soft: #eef3fd;
+    --good: #1f8a4c;
+    --good-soft: #e3f5ea;
+    --bad: #c8372d;
+    --bad-soft: #fbe7e5;
+    --star: #e0a100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --card: #20232a;
+      --ink: #eceef2;
+      --muted: #9aa1ad;
+      --line: #343843;
+      --accent: #6b9cf5;
+      --accent-ink: #0f1115;
+      --soft: #24314a;
+      --good: #4cc987;
+      --good-soft: #1b3326;
+      --bad: #f07a70;
+      --bad-soft: #3a2220;
+      --star: #f2c14e;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { cursor: default; }
+  .primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+  }
+  .primary:disabled { opacity: .4; }
+  .ghost { text-align: center; }
+
+  .parts { display: grid; gap: 12px; }
+  .part-btn { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; }
+  .part-btn b { display: block; font-size: 18px; }
+  .part-btn span { color: var(--muted); font-size: 14px; }
+  .part-btn .count { white-space: nowrap; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 20px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .tag { font-size: 13px; padding: 2px 10px; border-radius: 99px; background: var(--soft); }
+  .tag.lv { background: transparent; border: 1px solid var(--line); }
+  .tag.lv em { color: var(--star); font-style: normal; }
+  .question { font-size: 20px; font-weight: 700; margin: 0 0 20px; word-break: keep-all; }
+  .blank { display: inline-block; min-width: 64px; border-bottom: 2px solid var(--accent); margin: 0 4px; }
+
+  .choices { display: grid; gap: 10px; }
+  .choice { display: flex; gap: 10px; }
+  .choice .num { color: var(--accent); font-weight: 700; }
+  .ox { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ox button { font-size: 40px; font-weight: 800; text-align: center; padding: 20px; }
+  .correct { border-color: var(--good) !important; background: var(--good-soft) !important; }
+  .wrong { border-color: var(--bad) !important; background: var(--bad-soft) !important; }
+
+  .seq { min-height: 48px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; margin: 14px 0; color: var(--muted); }
+  .seq.filled { color: var(--ink); font-weight: 700; }
+  .row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row-actions button { flex: 1; text-align: center; }
+  .picked { opacity: .45; }
+
+  .descs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 6px; }
+  .descs li { padding: 8px 12px; background: var(--soft); border-radius: 10px; }
+  .descs b { margin-right: 8px; }
+  .pairs { display: grid; gap: 10px; margin-bottom: 16px; }
+  .pair { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .pair .term { font-weight: 700; }
+  .pair .opts { display: flex; gap: 6px; }
+  .pair .opts button { padding: 6px 12px; text-align: center; }
+  .pair .opts button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .feedback { margin-top: 20px; padding: 16px; border-radius: 12px; }
+  .feedback.good { background: var(--good-soft); }
+  .feedback.bad { background: var(--bad-soft); }
+  .feedback .head { font-weight: 800; font-size: 18px; margin-bottom: 4px; }
+  .feedback.good .head { color: var(--good); }
+  .feedback.bad .head { color: var(--bad); }
+  .feedback p { margin: 4px 0; }
+  .next { margin-top: 16px; width: 100%; }
+
+  .result { text-align: center; }
+  .big { font-size: 56px; font-weight: 800; margin: 8px 0; }
+  .big small { font-size: 24px; color: var(--muted); }
+  .missed { text-align: left; margin: 20px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .missed li { padding: 8px 12px; background: var(--bad-soft); border-radius: 10px; font-size: 14px; }
+  .result .row-actions { margin-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>용어 퀴즈</h1>
+  <p class="sub">오늘 배운 용어로 AI 에게 정확하게 부탁하기</p>
+  <div id="app" class="card"></div>
+</main>
+
+<script>
+const PARTS = [
+  { n: 1, title: 'Git · GitHub · Pages' },
+  { n: 2, title: 'AI 를 이해하는 말' },
+  { n: 3, title: '찾아서 고치는 부탁' },
+];
+
+// 선택형(4지선다 · 빈칸 · 상황 · 부탁 고치기): c = 보기 4개, a = 정답 번호(1~4)
+// OX: a = 'O' 또는 'X'
+// 순서: c = A~D 보기, a = 정답 순서 문자열
+// 짝 맞히기: terms = 1~4, descs = 가~라, a = 1~4 번에 맞는 글자를 차례로
+const QUESTIONS = [
+  // ===== Part 1 · Git · GitHub · Pages =====
+  { n: 1, part: 1, type: '4지선다', lv: 1, q: '고칠 때마다 저장 지점을 찍어 두는, 파일의 세이브 포인트 같은 프로그램은?',
+    c: ['Python', 'Orca', 'Git', 'Node.js'], a: 3,
+    e: 'Git 은 저장 지점을 찍어 두고, 망가지면 잘 되던 지점으로 돌아가게 해 줍니다.' },
+  { n: 2, part: 1, type: '빈칸', lv: 1, q: 'Git 이 지켜보는 폴더를 (    )(이)라고 합니다.',
+    c: ['저장소', '휴지통', '바탕화면', '토큰'], a: 1,
+    e: '저장소는 영어로 repository, 줄여서 repo 라고 합니다.' },
+  { n: 3, part: 1, type: 'OX', lv: 2, q: '저장소 안에 숨어 있는 .git 폴더가 Git 의 기록장이다.',
+    a: 'O', e: '저장 지점(커밋)이 모두 .git 폴더 안에 기록됩니다.' },
+  { n: 4, part: 1, type: '4지선다', lv: 1, q: '바뀐 것을 묶어 저장 지점 하나로 남기는 일은?',
+    c: ['클론', '풀', '푸시', '커밋'], a: 4,
+    e: '"커밋해 줘" 하면 쌓인 변경을 묶어 기록장에 점 하나로 남깁니다.' },
+  { n: 5, part: 1, type: '4지선다', lv: 2, q: '커밋 메시지(이름표)로 가장 좋은 것은?',
+    c: ['ㅇㅇ', '점수 표시 추가', '1', '수정'], a: 2,
+    e: '무엇을 바꿨는지 한 줄로 적어야 나중에 이름표만 보고 그때를 찾습니다.' },
+  { n: 6, part: 1, type: 'OX', lv: 2, q: 'Ctrl+S 로 저장만 해 두어도 예전 모습으로 돌아갈 수 있는 점이 생긴다.',
+    a: 'X', e: '저장은 지금 모습으로 덮어쓰기, 돌아갈 점은 커밋해야 남습니다.' },
+  { n: 7, part: 1, type: '4지선다', lv: 2, q: '두 커밋을 비교했을 때 빨간색 − 줄은 무엇일까?',
+    c: ['들어온 줄', '빠진 줄', '그대로인 줄', '오류가 난 줄'], a: 2,
+    e: '빨강 − 는 빠진 줄, 초록 + 는 들어온 줄입니다.' },
+  { n: 8, part: 1, type: '빈칸', lv: 2, q: '두 커밋의 차이, 즉 바뀐 줄을 영어로 (    )(이)라고 합니다.',
+    c: ['push', 'token', 'repo', 'diff'], a: 4,
+    e: 'diff 는 차이(difference)를 줄인 말입니다.' },
+  { n: 9, part: 1, type: '짝 맞히기', lv: 2, q: '용어와 설명을 짝 지어 봅니다.',
+    terms: ['로컬', '원격', 'Git', 'GitHub'],
+    descs: ['인터넷에 있는 저장소', '내 컴퓨터에 있는 저장소', '저장소를 인터넷에 보관해 주는 사이트', '내 컴퓨터에서 바뀐 것을 커밋으로 기록하는 프로그램'],
+    a: '나가라다',
+    e: 'Git 은 프로그램, GitHub 는 보관소입니다. 같은 저장소가 로컬과 원격 두 곳에 있습니다.' },
+  { n: 10, part: 1, type: '4지선다', lv: 1, q: '내 컴퓨터의 커밋을 GitHub 로 올려 보내는 일은?',
+    c: ['푸시', '새로 고침', '풀', '커밋'], a: 1,
+    e: '푸시는 파일 하나가 아니라 저장 지점 묶음을 올립니다.' },
+  { n: 11, part: 1, type: 'OX', lv: 2, q: '커밋을 하나도 하지 않았어도 푸시하면 바뀐 파일이 GitHub 로 올라간다.',
+    a: 'X', e: '푸시는 커밋을 올리는 일이라, 커밋이 없으면 올릴 것도 없습니다.' },
+  { n: 12, part: 1, type: '4지선다', lv: 2, q: 'GitHub 에 있는 저장소를 내 컴퓨터로 처음 통째로 받아 오는 일은?',
+    c: ['풀', '푸시', '클론', '커밋'], a: 3,
+    e: '처음 한 번은 클론, 이미 있으면 풀로 새 커밋만 받습니다.' },
+  { n: 13, part: 1, type: '상황', lv: 3, q: '집 컴퓨터에 이미 저장소가 있다. 학원에서 올린 새 커밋만 받아 오고 싶을 때 하는 부탁은?',
+    c: ['"다시 푸시해 줘"', '"저장소를 클론해 줘"', '"GitHub 의 새 커밋을 풀 해 줘"', '"지금 상태를 커밋해 줘"'], a: 3,
+    e: '이미 저장소가 있으면 통째로 받지 않고 풀로 새 커밋만 받습니다.' },
+  { n: 14, part: 1, type: '4지선다', lv: 1, q: '저장소의 HTML 을 인터넷 주소로 누구나 볼 수 있게 해 주는 무료 전시장은?',
+    c: ['GitHub Pages', '커밋', '컨텍스트', '토큰'], a: 1,
+    e: 'GitHub Pages 는 저장소의 HTML 을 인터넷 주소로 보여 줍니다.' },
+  { n: 15, part: 1, type: '빈칸', lv: 3, q: '주소 my-id.github.io/QUEST-TRACK-2/week-02/ 에서 QUEST-TRACK-2 는 (    ) 이름입니다.',
+    c: ['GitHub 아이디', '폴더', '모델', '저장소'], a: 4,
+    e: 'my-id 는 GitHub 아이디, QUEST-TRACK-2 는 저장소, week-02 는 폴더입니다.' },
+  { n: 16, part: 1, type: '순서', lv: 3, q: '고친 게임을 친구가 주소로 보기까지, 일어나는 순서대로 놓아 봅니다.',
+    c: ['파일 고치기', '푸시', '커밋', '1~2분 뒤 Pages 반영'], a: 'ACBD',
+    e: '고치고, 커밋해서 남기고, 푸시로 올리면 Pages 가 1~2분 뒤 새 모습을 보여 줍니다.' },
+  { n: 17, part: 1, type: 'OX', lv: 2, q: '푸시하자마자 새로 고침했는데 옛 모습이 보이면 페이지가 망가진 것이다.',
+    a: 'X', e: 'Pages 가 페이지를 다시 만드는 1~2분 동안은 옛 모습이 보입니다. 기다렸다가 F5 를 누릅니다.' },
+  { n: 18, part: 1, type: '4지선다', lv: 3, q: '친구가 내 컴퓨터 안 파일 주소(file:///C:/...)를 입력해도 게임이 열리지 않는 까닭은?',
+    c: ['커밋 메시지가 짧아서', '친구 컴퓨터에는 그 파일이 없어서', '인터넷이 느려서', '파일 이름이 영어라서'], a: 2,
+    e: '그래서 늘 켜져 있는 서버에 두고, 누구나 인터넷 주소로 찾아오게 합니다.' },
+
+  // ===== Part 2 · AI 를 이해하는 말 =====
+  { n: 19, part: 2, type: '4지선다', lv: 1, q: 'LLM 은 무엇의 줄임말일까?',
+    c: ['Large Language Model', 'Long Line Maker', 'Local Link Manager', 'Light Learning Machine'], a: 1,
+    e: '엄청 많은 글을 읽고(Large) 사람의 말을 다루는(Language) 프로그램(Model)입니다.' },
+  { n: 20, part: 2, type: 'OX', lv: 2, q: 'AI 는 검색처럼 이미 있는 글을 찾아 그대로 보여 준다.',
+    a: 'X', e: 'AI 는 새 문장을 한 조각씩 이어 씁니다. 그래서 답이 매번 조금씩 다릅니다.' },
+  { n: 21, part: 2, type: '빈칸', lv: 2, q: 'LLM 은 수많은 글에서 (    ) 말을 가리고 맞혀 보는 연습으로 배웁니다.',
+    c: ['영어', '다음', '맨 처음', '가장 긴'], a: 2,
+    e: '가린 다음 말을 맞혀 보고 정답과 비교하는 연습을 셀 수 없이 반복합니다.' },
+  { n: 22, part: 2, type: '순서', lv: 2, q: 'AI 가 답을 만드는 순서대로 놓아 봅니다.',
+    c: ['그중 그럴듯한 말을 골라 붙인다', '지금까지의 글을 본다', '다음 말 후보를 떠올린다', '답이 끝날 때까지 반복한다'], a: 'BCAD',
+    e: '지금까지 글을 보고 후보를 떠올린 뒤, 그럴듯한 말을 골라 붙이기를 반복합니다.' },
+  { n: 23, part: 2, type: '4지선다', lv: 1, q: '모르는 것도 그럴듯하게 지어낸 틀린 말을 무엇이라고 할까?',
+    c: ['컨텍스트', '커밋', '클론', '할루시네이션'], a: 4,
+    e: 'LLM 은 모르는 것도 그럴듯하게 이어 쓸 때가 있습니다.' },
+  { n: 24, part: 2, type: '상황', lv: 3, q: 'AI 가 "퀴즈를 다 만들었습니다" 라고 했다. 할루시네이션을 막으려면?',
+    c: ['결과를 직접 열어 정답을 확인한다', '같은 부탁을 열 번 보낸다', '바로 /clear 한다', '그냥 믿고 친구에게 보낸다'], a: 1,
+    e: '다 됐다는 말만 믿지 않고, 결과를 직접 열어 내 눈으로 확인합니다.' },
+  { n: 25, part: 2, type: '4지선다', lv: 1, q: 'AI 가 글을 읽을 때 잘게 나누는 조각의 이름은?',
+    c: ['폴더', '픽셀', '토큰', '커밋'], a: 3,
+    e: 'AI 는 글을 토큰이라는 조각으로 나누고, 다음 말 맞히기도 한 토큰씩 합니다.' },
+  { n: 26, part: 2, type: 'OX', lv: 2, q: '글자 수와 토큰(조각) 수는 언제나 똑같다.',
+    a: 'X', e: '한글은 1~2글자, 영어는 단어나 단어 조각이 한 토큰이라 글자 수와 다릅니다.' },
+  { n: 27, part: 2, type: '4지선다', lv: 3, q: '토큰 수와 관계가 없는 것은?',
+    c: ['AI 를 쓰는 비용', '답하는 데 걸리는 시간', '내 GitHub 아이디', 'AI 가 한 번에 볼 수 있는 양'], a: 3,
+    e: '볼 수 있는 양, 비용, 시간은 모두 토큰으로 셉니다.' },
+  { n: 28, part: 2, type: '빈칸', lv: 1, q: 'AI 가 지금 펼쳐 놓고 보고 있는 책상 전부를 (    )(이)라고 합니다.',
+    c: ['컨텍스트', '저장소', '모델', 'diff'], a: 1,
+    e: '대화, 읽은 파일, CLAUDE.md 가 책상(컨텍스트)에 올라갑니다.' },
+  { n: 29, part: 2, type: '4지선다', lv: 2, q: 'Claude 채팅 입력창의 동그라미가 보여 주는 것은?',
+    c: ['커밋 개수', '인터넷 속도', '지금 쓰는 모델', '책상(컨텍스트)이 찬 정도'], a: 4,
+    e: '동그라미는 컨텍스트, 그 왼쪽 이름은 모델입니다.' },
+  { n: 30, part: 2, type: 'OX', lv: 3, q: '책상이 가득 차면 지난 대화를 지우지 않고 요약본으로 접는다.',
+    a: 'O', e: '요약본은 짧아서 세부가 흐려질 수 있습니다.' },
+  { n: 31, part: 2, type: '상황', lv: 2, q: '다른 새 작업을 시작하기 전에 책상을 비우는 명령은?',
+    c: ['/quiz', '/clear', '/push', '/save'], a: 2,
+    e: '/clear 는 새 작업 전에 책상(컨텍스트)을 비웁니다.' },
+  { n: 32, part: 2, type: '4지선다', lv: 3, q: '/clear 를 해도 규칙과 목표가 남아 있는 까닭은?',
+    c: ['Pages 에 올려 두어서', '매번 다시 읽히는 CLAUDE.md 에 적어 두어서', '커밋을 해 두어서', '토큰이 많아서'], a: 2,
+    e: 'CLAUDE.md 는 새 대화의 첫 부탁보다 먼저 다시 읽히는 메모입니다.' },
+  { n: 33, part: 2, type: '짝 맞히기', lv: 2, q: 'Claude 모델 4형제와 설명을 짝 지어 봅니다.',
+    terms: ['Fable', 'Opus', 'Sonnet', 'Haiku'],
+    descs: ['빠르고 균형 잡힌 모델', '가장 빠르고 가벼운 모델', '가장 똑똑하고 가장 비싼 모델', '깊게 생각하는 강한 모델(우리 수업)'],
+    a: '다라가나',
+    e: '똑똑할수록 느리고 비쌉니다. 우리 수업은 Opus 하나를 씁니다.' },
+  { n: 34, part: 2, type: '4지선다', lv: 1, q: '채팅 입력창에 보이는, 우리 수업에서 쓰는 모델은?',
+    c: ['Fable', 'Opus', 'Sonnet', 'Haiku'], a: 2,
+    e: '수업에서는 Opus 하나를 씁니다.' },
+  { n: 35, part: 2, type: 'OX', lv: 1, q: 'Claude 도 LLM 의 하나다.',
+    a: 'O', e: 'Claude 처럼 엄청 많은 글을 읽고 말을 다루는 AI 를 LLM 이라고 부릅니다.' },
+  { n: 36, part: 2, type: '상황', lv: 2, q: 'AI 에게 같은 질문을 다시 했더니 이번엔 다른 이름을 지어 줬다. 왜일까?',
+    c: ['인터넷이 끊겨서', '커밋을 안 해서', 'AI 가 고장 나서', '다음 말을 매번 새로 골라 이어 쓰기 때문에'], a: 4,
+    e: 'AI 는 검색처럼 같은 글을 찾지 않고, 매번 새 문장을 한 조각씩 만듭니다.' },
+
+  // ===== Part 3 · 찾아서 고치는 부탁 =====
+  { n: 37, part: 3, type: '4지선다', lv: 1, q: 'Claude Code 에게 "재생 버튼 색만 초록으로 바꿔 줘" 라고 하면?',
+    c: ['그 부분을 찾아 그 부분만 고친다', '아무것도 하지 않는다', '새 파일을 만든다', '파일 전체를 처음부터 다시 쓴다'], a: 1,
+    e: '파일을 직접 열어 읽고, 고칠 줄을 찾아 그 줄만 바꿉니다.' },
+  { n: 38, part: 3, type: '순서', lv: 2, q: 'Claude Code 가 고치는 4단계를 순서대로 놓아 봅니다.',
+    c: ['파일 찾아 읽기', '그 부분만 수정하기', '부탁 이해하기', '고칠 곳 정하기'], a: 'CADB',
+    e: '먼저 읽고, 찾고, 그다음 고칩니다.' },
+  { n: 39, part: 3, type: 'OX', lv: 2, q: '파일 전체를 통째로 다시 쓰면 잘 되던 곳까지 바뀔 수 있다.',
+    a: 'O', e: 'TRACK 1 에서 재생 버튼만 바꾸려다 볼륨 칸이 사라진 것처럼, 통째로 다시 쓰면 다른 곳도 바뀝니다.' },
+  { n: 40, part: 3, type: '4지선다', lv: 2, q: '그 부분만 고칠 때 좋은 점이 아닌 것은?',
+    c: ['잘 되던 곳이 망가지지 않는다', '바뀐 줄로 확인할 수 있다', '파일이 저절로 Pages 에 올라간다', '빠르다'], a: 3,
+    e: 'Pages 에 올리려면 커밋하고 푸시해야 합니다.' },
+  { n: 41, part: 3, type: '상황', lv: 2, q: '"색 바꿔 줘" 라고만 부탁하면 어떤 일이 생길까?',
+    c: ['저절로 커밋된다', '파일이 지워진다', '색이 들어간 줄이 많아 AI 가 어디인지 헷갈린다', '정확히 한 줄만 바로 바뀐다'], a: 3,
+    e: '모호하면 후보가 많아집니다. 어디를 바꿀지 말해 줍니다.' },
+  { n: 42, part: 3, type: '빈칸', lv: 1, q: '또렷한 부탁에는 어디 · 무엇 · (    )이(가) 들어갑니다.',
+    c: ['어떻게', '언제', '누가', '왜'], a: 1,
+    e: '예: 재생 버튼(어디) 색(무엇)을 초록으로(어떻게).' },
+  { n: 43, part: 3, type: '부탁 고치기', lv: 2, q: '"색 바꿔 줘" 를 바르게 고친 부탁은?',
+    c: ['"전부 다시 만들어 줘"', '"아무 색이나 바꿔 줘"', '"색 좀 예쁘게 해 줘"', '"재생 버튼 색을 초록으로 바꿔 줘"'], a: 4,
+    e: '어디(재생 버튼) · 무엇(색) · 어떻게(초록으로)가 모두 들어 있습니다.' },
+  { n: 44, part: 3, type: '부탁 고치기', lv: 3, q: '"그거 좀 크게 해 줘" 를 바르게 고친 부탁은?',
+    c: ['"그거 진짜 크게 해 줘"', '"곡 제목 글자 크기를 두 배로 키워 줘"', '"다 크게 해 줘"', '"처음부터 다시 만들어 줘"'], a: 2,
+    e: '"그거" 대신 어디를, "크게" 대신 얼마나를 말합니다.' },
+  { n: 45, part: 3, type: '상황', lv: 3, q: 'Claude Code 가 고친 뒤 무엇이 바뀌었는지 확인하려면 어디를 보면 될까?',
+    c: ['토큰 수', '빨강 · 초록으로 보이는 바뀐 줄', '입력창의 모델 이름', '내 GitHub 아이디'], a: 2,
+    e: '빨강 − 는 빠진 줄, 초록 + 는 들어온 줄입니다.' },
+  { n: 46, part: 3, type: '짝 맞히기', lv: 3, q: '평소에 하는 말과, 용어로 바꾼 부탁을 짝 지어 봅니다.',
+    terms: ['이거 남겨 둬', '인터넷에 올려', '다시 가져와', '책상 좀 비워'],
+    descs: ['"week-02 를 푸시해 줘"', '"GitHub 의 새 커밋을 풀 해 줘"', '"week-02 를 커밋해 줘"', '/clear 입력하기'],
+    a: '다가나라',
+    e: '용어로 말하면 AI 가 되묻지 않고 한 번에 알아듣습니다.' },
+  { n: 47, part: 3, type: 'OX', lv: 1, q: '부탁 끝에 "나머지는 그대로 둬" 를 붙이면 고칠 곳이 아닌 곳은 건드리지 말라는 뜻이 된다.',
+    a: 'O', e: '그 부분만 고치라는 뜻이 더 분명해집니다.' },
+  { n: 48, part: 3, type: '빈칸', lv: 2, q: '"재생 버튼 색을 초록으로 바꿔 줘" 에서 재생 버튼은 어디 · 무엇 · 어떻게 중 (    )입니다.',
+    c: ['무엇', '어떻게', '언제', '어디'], a: 4,
+    e: '재생 버튼(어디) 색(무엇)을 초록으로(어떻게).' },
+  { n: 49, part: 3, type: '부탁 고치기', lv: 2, q: '"글자 좀 바꿔 줘" 를 바르게 고친 부탁은?',
+    c: ['"곡 제목을 우주 산책 (라이브) 로 바꿔 줘"', '"아무 글자나 바꿔 줘"', '"처음부터 다시 써 줘"', '"글자 다 바꿔 줘"'], a: 1,
+    e: '어디(곡 제목)와 어떻게(무엇으로 바꿀지)를 함께 말합니다.' },
+  { n: 50, part: 3, type: '순서', lv: 3, q: '고친 결과를 친구에게 보여 주기까지 순서대로 놓아 봅니다.',
+    c: ['바뀐 줄 확인하기', '커밋하고 푸시하기', '그 부분만 고쳐 달라고 부탁하기', 'Pages 주소로 열어 보기'], a: 'CABD',
+    e: '부탁하고, 바뀐 줄을 확인한 뒤, 커밋 · 푸시하면 Pages 주소로 새 모습을 봅니다.' },
+];
+
+const NUMS = ['①', '②', '③', '④'];
+const LETTERS = ['A', 'B', 'C', 'D'];
+const HANGUL = ['가', '나', '다', '라'];
+const LEVELS = { 1: ['★', '쉬움'], 2: ['★★', '보통'], 3: ['★★★', '어려움'] };
+
+const app = document.getElementById('app');
+let state = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'onclick') node.addEventListener('click', v);
+    else if (k === 'disabled') node.disabled = v;
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null) continue;
+    node.append(typeof kid === 'string' ? document.createTextNode(kid) : kid);
+  }
+  return node;
+}
+
+// 정답을 문제 목록과 같은 모양의 글로 바꾼다
+function answerText(q) {
+  if (q.type === 'OX') return q.a;
+  if (q.type === '순서') return q.a.split('').join(' → ');
+  if (q.type === '짝 맞히기') return q.a.split('').map((h, i) => `${i + 1}-${h}`).join(' · ');
+  return `${NUMS[q.a - 1]} ${q.c[q.a - 1]}`;
+}
+
+function userText(q, given) {
+  if (q.type === 'OX') return given;
+  if (q.type === '순서') return given.split('').join(' → ');
+  if (q.type === '짝 맞히기') return given.split('').map((h, i) => `${i + 1}-${h}`).join(' · ');
+  return `${NUMS[given - 1]} ${q.c[given - 1]}`;
+}
+
+// ---------- 처음 화면: Part 고르기 ----------
+function showStart() {
+  state = null;
+  app.replaceChildren(
+    el('p', { class: 'sub', style: 'margin-bottom:16px' }, 'Part 를 골라 시작해요.'),
+    el('div', { class: 'parts' },
+      PARTS.map(p => {
+        const count = QUESTIONS.filter(q => q.part === p.n).length;
+        return el('button', { class: 'part-btn', onclick: () => startQuiz(p.n) },
+          el('div', {}, el('b', {}, `Part ${p.n}`), el('span', {}, p.title)),
+          el('span', { class: 'count' }, `${count}문제`));
+      }),
+      el('button', { class: 'part-btn', onclick: () => startQuiz(0) },
+        el('div', {}, el('b', {}, '전체'), el('span', {}, 'Part 1 ~ 3 모두')),
+        el('span', { class: 'count' }, `${QUESTIONS.length}문제`))
+    )
+  );
+}
+
+function startQuiz(part) {
+  const list = part === 0 ? QUESTIONS.slice() : QUESTIONS.filter(q => q.part === part);
+  state = { part, list, idx: 0, score: 0, missed: [] };
+  showQuestion();
+}
+
+// ---------- 문제 화면 ----------
+function showQuestion() {
+  const q = state.list[state.idx];
+  const total = state.list.length;
+  const [stars, lvName] = LEVELS[q.lv];
+  const partTitle = state.part === 0 ? '전체' : `Part ${state.part}`;
+
+  const qText = el('p', { class: 'question' });
+  const pieces = q.q.split('(    )');
+  pieces.forEach((piece, i) => {
+    qText.append(piece);
+    if (i < pieces.length - 1) qText.append(el('span', { class: 'blank' }, '\u00a0'));
+  });
+
+  const body = el('div');
+  const feedback = el('div');
+
+  app.replaceChildren(
+    el('div', { class: 'top' },
+      el('span', {}, `${partTitle} · ${state.idx + 1} / ${total}`),
+      el('span', {}, `점수 ${state.score}`)),
+    el('div', { class: 'bar' }, el('i', { style: `width:${(state.idx / total) * 100}%` })),
+    el('div', { class: 'tags' },
+      el('span', { class: 'tag' }, `Q${q.n}`),
+      el('span', { class: 'tag' }, q.type),
+      el('span', { class: 'tag lv' }, el('em', {}, stars), ` ${lvName}`)),
+    qText,
+    body,
+    feedback
+  );
+
+  const done = (given) => finishQuestion(q, given, feedback);
+
+  if (q.type === 'OX') renderOX(q, body, done);
+  else if (q.type === '순서') renderOrder(q, body, done);
+  else if (q.type === '짝 맞히기') renderMatch(q, body, done);
+  else renderChoice(q, body, done);
+}
+
+function renderChoice(q, body, done) {
+  const btns = q.c.map((text, i) =>
+    el('button', { class: 'choice', onclick: () => {
+      btns.forEach(b => b.disabled = true);
+      btns[q.a - 1].classList.add('correct');
+      if (i + 1 !== q.a) btns[i].classList.add('wrong');
+      done(i + 1);
+    } }, el('span', { class: 'num' }, NUMS[i]), el('span', {}, text)));
+  body.append(el('div', { class: 'choices' }, btns));
+}
+
+function renderOX(q, body, done) {
+  const btns = ['O', 'X'].map(v =>
+    el('button', { onclick: () => {
+      btns.forEach(b => b.disabled = true);
+      btns[q.a === 'O' ? 0 : 1].classList.add('correct');
+      if (v !== q.a) btns[v === 'O' ? 0 : 1].classList.add('wrong');
+      done(v);
+    } }, v));
+  body.append(el('div', { class: 'ox' }, btns));
+}
+
+function renderOrder(q, body, done) {
+  let picked = [];
+  const seq = el('div', { class: 'seq' }, '보기를 순서대로 눌러 보세요.');
+  const submit = el('button', { class: 'primary', disabled: true, onclick: () => {
+    btns.forEach(b => b.disabled = true);
+    reset.disabled = true;
+    submit.disabled = true;
+    const given = picked.join('');
+    seq.classList.add(given === q.a ? 'correct' : 'wrong');
+    done(given);
+  } }, '제출');
+  const reset = el('button', { class: 'ghost', onclick: () => { picked = []; update(); } }, '다시 고르기');
+
+  const btns = q.c.map((text, i) =>
+    el('button', { class: 'choice', onclick: () => {
+      if (picked.includes(LETTERS[i]) || picked.length >= 4) return;
+      picked.push(LETTERS[i]);
+      update();
+    } }, el('span', { class: 'num' }, LETTERS[i]), el('span', {}, text)));
+
+  function update() {
+    btns.forEach((b, i) => b.classList.toggle('picked', picked.includes(LETTERS[i])));
+    seq.textContent = picked.length ? picked.join(' → ') : '보기를 순서대로 눌러 보세요.';
+    seq.classList.toggle('filled', picked.length > 0);
+    submit.disabled = picked.length !== 4;
+  }
+
+  body.append(el('div', { class: 'choices' }, btns), seq, el('div', { class: 'row-actions' }, reset, submit));
+}
+
+function renderMatch(q, body, done) {
+  const chosen = [null, null, null, null];
+  const descList = el('ul', { class: 'descs' },
+    q.descs.map((d, i) => el('li', {}, el('b', {}, HANGUL[i]), d)));
+
+  const optBtns = q.terms.map((term, ti) =>
+    HANGUL.map(h => el('button', { onclick: () => {
+      // 같은 설명은 한 용어에만 짝 지을 수 있다
+      chosen.forEach((c, k) => { if (c === h && k !== ti) chosen[k] = null; });
+      chosen[ti] = h;
+      update();
+    } }, h)));
+
+  const rows = q.terms.map((term, ti) =>
+    el('div', { class: 'pair' },
+      el('span', { class: 'term' }, `${ti + 1} ${term}`),
+      el('div', { class: 'opts' }, optBtns[ti])));
+
+  const submit = el('button', { class: 'primary next', disabled: true, onclick: () => {
+    optBtns.flat().forEach(b => b.disabled = true);
+    submit.disabled = true;
+    rows.forEach((r, ti) => r.querySelector('.on')?.classList.add(chosen[ti] === q.a[ti] ? 'correct' : 'wrong'));
+    done(chosen.join(''));
+  } }, '제출');
+
+  function update() {
+    optBtns.forEach((row, ti) => row.forEach(b => b.classList.toggle('on', b.textContent === chosen[ti])));
+    submit.disabled = chosen.some(c => c === null);
+  }
+
+  body.append(descList, el('div', { class: 'pairs' }, rows), submit);
+}
+
+function finishQuestion(q, given, feedback) {
+  const ok = String(given) === String(q.a);
+  if (ok) state.score++;
+  else state.missed.push(q);
+
+  const last = state.idx === state.list.length - 1;
+  feedback.replaceChildren(
+    el('div', { class: `feedback ${ok ? 'good' : 'bad'}` },
+      el('div', { class: 'head' }, ok ? '맞았어요!' : '아쉬워요, 틀렸어요'),
+      ok ? null : el('p', {}, `내 답: ${userText(q, given)}`),
+      el('p', {}, el('b', {}, '정답: '), answerText(q)),
+      el('p', {}, el('b', {}, '해설: '), q.e)),
+    el('button', { class: 'primary next', onclick: () => {
+      if (last) showResult();
+      else { state.idx++; showQuestion(); }
+    } }, last ? '결과 보기' : '다음 문제')
+  );
+  feedback.querySelector('.next').focus();
+}
+
+// ---------- 결과 화면 ----------
+function showResult() {
+  const { score, list, missed, part } = state;
+  const total = list.length;
+  const pct = Math.round((score / total) * 100);
+  const msg = pct === 100 ? '모두 맞혔어요! 용어 박사예요.'
+    : pct >= 80 ? '아주 잘했어요!'
+    : pct >= 50 ? '좋아요, 틀린 문제만 다시 볼까요?'
+    : '해설을 읽고 한 번 더 풀어 봐요.';
+
+  app.replaceChildren(
+    el('div', { class: 'result' },
+      el('p', { class: 'sub', style: 'margin:0' }, part === 0 ? '전체 결과' : `Part ${part} 결과`),
+      el('div', { class: 'big' }, `${score}`, el('small', {}, ` / ${total}`)),
+      el('p', {}, msg),
+      missed.length ? el('ul', { class: 'missed' },
+        missed.map(q => el('li', {}, `Q${q.n} · 정답 ${answerText(q)}`))) : null,
+      el('div', { class: 'row-actions' },
+        el('button', { class: 'ghost', onclick: showStart }, 'Part 다시 고르기'),
+        el('button', { class: 'primary', onclick: () => startQuiz(part) }, '다시 풀기')))
+  );
+}
+
+showStart();
+</script>
+</body>
+</html>
